@@ -1,51 +1,57 @@
 # Halographic Neural Operators (HNO)
 
-> Fields become geometry. Geometry becomes computation.
+> **Fields become geometry. Geometry becomes computation.**
 
-Halographic Neural Operators (HNO) are a family of neural operator architectures inspired by ideas from emergent geometry and holographic physics.
+Halographic Neural Operators (HNO) are a family of neural operator architectures inspired by emergent geometry and holographic principles from theoretical physics.
 
-Instead of treating physical fields as merely inputs to a neural network, HNO promotes them to generators of the computational space itself. Information propagation occurs on a learned geometric manifold induced by the governing fields, rather than solely on fixed Euclidean coordinates.
+Unlike conventional neural operators that learn on fixed Euclidean grids, HNO explores the idea that physical fields themselves can induce the latent geometry on which computation occurs.
+
+The central hypothesis is:
+
+> Physical fields should not merely parameterize dynamics. They should help define the space in which those dynamics are learned.
 
 ---
 
-## Motivation
+# Motivation
 
-Most neural operators learn mappings of the form:
+Most operator-learning methods learn mappings of the form
 
 ```math
 \mathcal{G}: a(\mathbf{x}) \rightarrow u(\mathbf{x})
 ```
 
-using representations constructed on a fixed spatial grid.
+where the representation is built on a fixed spatial coordinate system.
 
 Examples include:
 
 - Fourier Neural Operators (FNO)
 - DeepONets
 - Graph Neural Operators
-- U-Nets
+- U-Net based surrogates
+- Transformer-based PDE solvers
 
-These methods assume that geometry is fixed and physics evolves within that geometry.
+These approaches assume that geometry is fixed and physics evolves within that geometry.
 
-HNO explores the inverse perspective:
+HNO explores the opposite viewpoint:
 
-> What if the physical field itself defines the geometry on which computation occurs?
+> What if geometry itself emerges from the governing field?
 
-For heterogeneous systems, connectivity is often more important than Euclidean distance.
+For heterogeneous physical systems, information often propagates according to connectivity rather than Euclidean distance.
 
-Examples:
+Examples include:
 
-- Groundwater flow through highly conductive channels
-- Diffusion in heterogeneous media
-- Material deformation in composite structures
-- Electromagnetic propagation in varying media
-- Wave propagation through layered domains
+- Groundwater flow through heterogeneous aquifers
+- Diffusion through composite materials
+- Heat conduction in layered media
+- Wave propagation through discontinuous domains
+- Electromagnetic transport through complex structures
+- Multi-material and porous media systems
 
-HNO aims to learn on these induced manifolds.
+In these settings, spatial distance may be less important than field-induced connectivity.
 
 ---
 
-# Concept
+# Core Idea
 
 Traditional PDE formulation:
 
@@ -53,20 +59,20 @@ Traditional PDE formulation:
 \nabla \cdot (K \nabla u) = f
 ```
 
-where:
+where
 
 - \(K\) is a material property
 - \(u\) is the solution field
 
-HNO instead interprets \(K\) as generating a geometry:
+HNO instead attempts to view \(K\) as a generator of geometry:
 
 ```math
 K(\mathbf{x})
 \rightarrow
-g_{ij}(\mathbf{x})
+g(\mathbf{x})
 ```
 
-giving rise to a latent computational manifold:
+producing a latent computational space:
 
 ```text
 Field
@@ -76,166 +82,305 @@ Geometry
 Basis Functions
   ↓
 Operator Learning
+  ↓
+Solution
+```
+
+rather than
+
+```text
+Field
+  ↓
+Features
+  ↓
+Neural Network
+  ↓
+Solution
 ```
 
 ---
 
-# Comparison with FNO
+# Current Architecture (HNO v0.3)
+
+The current implementation constructs a conductivity-aware basis using hydraulic propagation from a set of anchor points.
+
+```text
+Permeability Field
+          │
+          ▼
+   Hydraulic Metric
+          │
+          ▼
+  Propagation Basis
+          │
+          ▼
+  Halographic Modes
+          │
+          ▼
+   Spectral Mixing
+          │
+          ▼
+   Local Refinement
+          │
+          ▼
+      Solution
+```
+
+---
+
+# Halographic Basis
+
+The current basis is generated using a conductivity-weighted propagation process.
+
+Nine anchor locations are used:
+
+```text
+●────●────●
+
+●────●────●
+
+●────●────●
+```
+
+Each anchor generates a conductivity-dependent propagation field.
+
+These propagation fields form the halographic basis:
+
+```math
+\Phi =
+\{
+\phi_1,
+\phi_2,
+\dots,
+\phi_9
+\}
+```
+
+which adapts dynamically to the structure of the medium.
+
+---
+
+# Comparison with Traditional Neural Operators
 
 | Feature | FNO | HNO |
-|----------|-----|------|
-| Basis | Fourier modes | Field-induced modes |
-| Geometry | Fixed Euclidean | Emergent |
-| Connectivity | Spatial | Geometric |
-| Spectral Space | FFT | Halographic Basis |
-| Physics Awareness | Indirect | Explicit |
+|----------|------|------|
+| Basis Functions | Fourier Modes | Halographic Modes |
+| Geometry | Fixed Euclidean | Field-Induced |
+| Connectivity | Spatial | Hydraulic |
+| Spectral Space | FFT | Propagation Basis |
+| Physical Awareness | Indirect | Explicit |
 
 ---
 
-# Architecture
+# Current Features
+
+✅ Conductivity-aware basis generation
+
+✅ Dynamic halographic coordinates
+
+✅ Spectral latent mode mixing
+
+✅ Local refinement blocks
+
+✅ Darcy-flow surrogate learning
+
+✅ GPU-accelerated PyTorch implementation
+
+✅ Continuous basis adaptation to material structure
+
+---
+
+# Example Workflow
 
 ```text
-Physical Field K
+Permeability Field
         │
         ▼
-  Geometry Generator
+Conductivity Metric
         │
         ▼
- Halographic Basis Φ
+Propagation Modes
         │
         ▼
- Halographic Operator
+Halographic Basis
         │
         ▼
-     Solution
+Operator Layers
+        │
+        ▼
+Pressure / Solution Field
 ```
 
 ---
 
-# Example
+# Visual Examples
 
-Permeability field:
+## Permeability
 
-![Permeability Fieldlity.png
+```text
+docs/images/permeability.png
+```
 
-Generated halographic basis:
+## Halographic Modes
 
-![Basisages/halographic_basis.png
+```text
+docs/images/halographic_basis.png
+```
 
-Ground truth solution:
+## Ground Truth
 
+```text
 docs/images/ground_truth.png
-
-HNO prediction:
-
-![Predictionprediction.png
-
-Prediction error:
-
-docs/images/error.png
-
----
-
-# Current Prototype
-
-Current implementation includes:
-
-- Conductivity-dependent basis generation
-- Learned spectral operator layers
-- Dynamic basis adaptation
-- Darcy-flow surrogate learning experiments
-- GPU training with PyTorch
-
-The current basis is generated through a neural network:
-
-```math
-\Phi = f_\theta(K)
 ```
 
-Future work will replace this learned feature basis with physically-derived geometric bases.
-
----
-
-# Roadmap
-
-## Phase 1
-
-Learned Basis HNO
+## HNO Prediction
 
 ```text
-K
-↓
-CNN
-↓
-Basis
-↓
-Operator
+docs/images/prediction.png
 ```
 
-Status: ✅
+## Prediction Error
+
+```text
+docs/images/error.png
+```
 
 ---
 
-## Phase 2
+# Research Direction
 
-Hydraulic Laplacian Basis
+The long-term goal is to move beyond fixed-grid operators toward field-induced geometric operators.
 
-```math
-\nabla \cdot (K \nabla \phi)
-=
-\lambda \phi
-```
-
-Status: 🚧
+The project is currently progressing through several stages.
 
 ---
 
-## Phase 3
+## HNO v0.1
 
-Halograph Manifold Construction
-
-```math
-ds_h^2
-=
-g_{ij}(K)
-dx^i dx^j
-```
-
-Status: 📋
-
----
-
-## Phase 4
-
-Field-Induced Geometric Operators
+Learned Basis Operator
 
 ```text
 Field
  ↓
-Metric
+CNN
  ↓
-Manifold
+Basis
  ↓
 Operator
 ```
 
-Status: 📋
+Status: ✅ Complete
 
 ---
 
-# Research Inspiration
+## HNO v0.2
 
-The project is conceptually inspired by:
+Metric-Aware Basis
+
+```text
+Field
+ ↓
+Hydraulic Metric
+ ↓
+Coordinate Basis
+ ↓
+Operator
+```
+
+Status: ✅ Complete
+
+---
+
+## HNO v0.3
+
+Propagation Basis
+
+```text
+Field
+ ↓
+Conductivity Propagation
+ ↓
+Halographic Modes
+ ↓
+Operator
+```
+
+Status: ✅ Current
+
+---
+
+## HNO v0.4
+
+Hydraulic Geodesic Basis
+
+```text
+Field
+ ↓
+Shortest Hydraulic Paths
+ ↓
+Travel-Time Coordinates
+ ↓
+Operator
+```
+
+Status: 🚧 In Progress
+
+---
+
+## HNO v0.5
+
+Hydraulic Laplacian Basis
+
+```math
+\nabla \cdot
+(K \nabla \phi_i)
+=
+\lambda_i \phi_i
+```
+
+Status: 📋 Planned
+
+---
+
+## HNO v1.0
+
+Field-Induced Manifold Operator
+
+```text
+Field
+ ↓
+Metric Tensor
+ ↓
+Manifold
+ ↓
+Operator
+ ↓
+Solution
+```
+
+Status: 📋 Future
+
+---
+
+# Physics Inspiration
+
+The project draws conceptual inspiration from:
 
 - Neural Operators
+- Spectral Methods
 - Geometric Deep Learning
 - Diffusion Geometry
-- Spectral Graph Theory
 - Manifold Learning
 - Emergent Geometry
-- Holographic Principles in Theoretical Physics
+- Holographic Principles
 
-The project does **not** implement string-theory holography or AdS/CFT. Instead, it explores the broader idea that geometry can emerge from the structure of a physical field.
+HNO does **not** claim to implement holography in the string-theory or AdS/CFT sense.
+
+Instead, it explores a broader idea shared by many modern physical theories:
+
+> Geometry can emerge from underlying structure.
+
+Within HNO, physical fields generate computational geometry, and that geometry influences information propagation and operator learning.
 
 ---
 
@@ -256,11 +401,13 @@ pip install -r requirements.txt
 ```python
 for batch in train_loader:
 
-    K = batch["permeability"]
+    permeability = batch["permeability"]
 
     target = batch["darcy"]
 
-    prediction = model(K)
+    prediction = model(
+        permeability
+    )
 
     loss = criterion(
         prediction,
@@ -285,6 +432,8 @@ for batch in train_loader:
 
 # Philosophy
 
-> Geometry should not always be predefined.
+> Let the medium define the space.
 
-> Sometimes the field should define the space.
+> Fields become geometry.
+
+> Geometry becomes computation.
