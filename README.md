@@ -1,8 +1,8 @@
-# Halographic Neural Operators (HNO)
+# Holographic Neural Operators (HNO)
 
 > **Fields become geometry. Geometry becomes computation.**
 
-Halographic Neural Operators (HNO) are a family of neural operator architectures inspired by emergent geometry and holographic principles from theoretical physics.
+Holographic Neural Operators (HNO) are a family of neural operator architectures inspired by emergent geometry and holographic principles from theoretical physics.
 
 Unlike conventional neural operators that learn on fixed Euclidean grids, HNO explores the idea that physical fields themselves can induce the latent geometry on which computation occurs.
 
@@ -114,7 +114,7 @@ Permeability Field
   Propagation Basis
           │
           ▼
-  Halographic Modes
+  HolographicModes
           │
           ▼
    Spectral Mixing
@@ -128,7 +128,7 @@ Permeability Field
 
 ---
 
-# Halographic Basis
+# HolographicBasis
 
 The current basis is generated using a conductivity-weighted propagation process.
 
@@ -144,7 +144,7 @@ Nine anchor locations are used:
 
 Each anchor generates a conductivity-dependent propagation field.
 
-These propagation fields form the halographic basis:
+These propagation fields form the Holographicbasis:
 
 ```math
 \Phi =
@@ -164,7 +164,7 @@ which adapts dynamically to the structure of the medium.
 
 | Feature | FNO | HNO |
 |----------|------|------|
-| Basis Functions | Fourier Modes | Halographic Modes |
+| Basis Functions | Fourier Modes | HolographicModes |
 | Geometry | Fixed Euclidean | Field-Induced |
 | Connectivity | Spatial | Hydraulic |
 | Spectral Space | FFT | Propagation Basis |
@@ -176,7 +176,7 @@ which adapts dynamically to the structure of the medium.
 
 ✅ Conductivity-aware basis generation
 
-✅ Dynamic halographic coordinates
+✅ Dynamic Holographiccoordinates
 
 ✅ Spectral latent mode mixing
 
@@ -202,7 +202,7 @@ Conductivity Metric
 Propagation Modes
         │
         ▼
-Halographic Basis
+HolographicBasis
         │
         ▼
 Operator Layers
@@ -221,7 +221,7 @@ Pressure / Solution Field
 docs/images/permeability.png
 ```
 
-## Halographic Modes
+## HolographicModes
 
 ```text
 docs/images/halographic_basis.png
@@ -300,7 +300,7 @@ Field
  ↓
 Conductivity Propagation
  ↓
-Halographic Modes
+HolographicModes
  ↓
 Operator
 ```
@@ -421,7 +421,7 @@ for batch in train_loader:
 
 ```bibtex
 @software{hno,
-  title={Halographic Neural Operators},
+  title={Holographic Neural Operators},
   author={Jonathan Nuttall},
   year={2026},
   url={https://github.com/...}
