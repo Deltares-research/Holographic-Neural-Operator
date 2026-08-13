@@ -7,101 +7,15 @@ Original file is located at
     https://colab.research.google.com/drive/1caz3hdKRcgsm_Nf_NA0pfQUcg4l-mVR-
 """
 
-import os
-import gdown
-
-if not os.path.exists('Darcy_241.zip'):
-    # The provided link is for viewing, so it needs to be modified for direct download
-    # Passing the file ID directly to gdown.download is often more robust
-    file_id = '1aBiSPsbgX7bD4FZAHknZayfMRe4Xkt_D'
-    gdown.download(id=file_id, quiet=False)
-else:
-    print('File dataset already exists. Skipping download.')
-
-import zipfile
-import os
-
-zip_file_path = 'Darcy_241.zip'
-extract_dir = 'Darcy_241'
-
-# Check if the zip file exists
-if not os.path.exists(zip_file_path):
-    print(f"Error: The file {zip_file_path} was not found. Please ensure it has been downloaded successfully.")
-elif os.path.exists(extract_dir):
-    print(f"Directory '{extract_dir}' already exists. Skipping unzipping.")
-else:
-    print(f"Unzipping {zip_file_path}...")
-    os.makedirs(extract_dir, exist_ok=True)
-    with zipfile.ZipFile(zip_file_path, 'r') as zip_ref:
-        zip_ref.extractall(extract_dir)
-    print("Unzipping complete.")
-
 # Commented out IPython magic to ensure Python compatibility.
 # %pip install neuraloperator
 
-import scipy.io
-import torch
-from torch.utils.data import Dataset, DataLoader
-import os
-
-class DarcyFlowDataset(Dataset):
-    def __init__(self, data_dir, train=True, transform=None):
-        self.transform = transform
-        self.data_dir = data_dir
-
-        # Load the data
-        if train:
-            data = scipy.io.loadmat(os.path.join(data_dir, 'piececonst_r241_N1024_smooth1.mat'))
-        else:
-            data = scipy.io.loadmat(os.path.join(data_dir, 'piececonst_r241_N1024_smooth2.mat'))
-
-        # Use 'Kcoeff' for permeability and 'sol' for Darcy flow based on inspection
-        self.permeability = torch.from_numpy(data['Kcoeff']).float()
-        self.darcy_flow = torch.from_numpy(data['sol']).float()
-
-        # Ensure correct dimensions: (N, C, H, W)
-        # For this dataset, permeability (K) is (N, H, W) and darcy_flow (D) is (N, H, W)
-        # We need to add a channel dimension, so (N, 1, H, W)
-        self.permeability = self.permeability.unsqueeze(1)
-        self.darcy_flow = self.darcy_flow.unsqueeze(1)
-
-    def __len__(self):
-        return self.permeability.shape[0]
-
-    def __getitem__(self, idx):
-        sample = {
-            'permeability': self.permeability[idx],
-            'darcy': self.darcy_flow[idx]
-        }
-        if self.transform:
-            sample = self.transform(sample)
-        return sample
-
-# Create datasets and dataloaders
-data_dir = 'Darcy_241'
-
-train_dataset = DarcyFlowDataset(data_dir, train=True)
-val_dataset = DarcyFlowDataset(data_dir, train=False)
-
-# Further reduced batch size to mitigate OutOfMemoryError
-batch_size = 8
-
-dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
-val_dataloader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
-
-print(f"Training dataset size: {len(train_dataset)}")
-print(f"Validation dataset size: {len(val_dataset)}")
-print(f"Sample permeability shape: {train_dataset[0]['permeability'].shape}")
-print(f"Sample darcy flow shape: {train_dataset[0]['darcy'].shape}")
-
 import matplotlib.pyplot as plt
 from neuralop.data.datasets import load_darcy_flow_small
-from neuralop.layers.embeddings import GridEmbedding2D
 
 # Load the dataset
 # ----------------
-# Training samples are 16x16 and we load testing samples at both
-# 16x16 and 32x32 (to test resolution invariance).
+# Training samples are 16x16
 
 train_loader, test_loaders, data_processor = load_darcy_flow_small(
     n_train=1000,
