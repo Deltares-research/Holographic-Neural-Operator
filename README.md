@@ -1,192 +1,271 @@
-# Holographic Neural Operators (HNO)
+# Holographic Neural Operator (HNO)
 
-> **Fields become geometry. Geometry becomes computation.**
+**Fields become geometry. Geometry becomes computation.**
 
-Holographic Neural Operators (HNO) are a family of neural operator architectures inspired by emergent geometry and holographic principles from theoretical physics.
+Holographic Neural Operators (HNO) are a family of neural operator architectures inspired by emergent geometry and physical connectivity.
 
-Unlike conventional neural operators that learn on fixed Euclidean grids, HNO explores the idea that physical fields themselves can induce the latent geometry on which computation occurs.
+Unlike traditional neural operators that learn on a fixed spatial grid, HNO allows the governing field itself to generate the computational basis used for operator learning.
 
-The central hypothesis is:
+The central hypothesis of HNO is:
 
-> Physical fields should not merely parameterize dynamics. They should help define the space in which those dynamics are learned.
+> The most efficient representation of a physical system should emerge from the physical medium itself.
 
 ---
 
 # Motivation
 
-Most operator-learning methods learn mappings of the form
+Most neural operators learn mappings of the form
 
-```math
+\[
 \mathcal{G}: a(\mathbf{x}) \rightarrow u(\mathbf{x})
-```
+\]
 
-where the representation is built on a fixed spatial coordinate system.
+using fixed representations such as:
 
-Examples include:
+- Fourier modes (FNO)
+- Convolutional features (U-Net)
+- Graph embeddings
+- Learned latent spaces
 
-- Fourier Neural Operators (FNO)
-- DeepONets
-- Graph Neural Operators
-- U-Net based surrogates
-- Transformer-based PDE solvers
+These methods assume that geometry is fixed and physics evolves within that geometry.
 
-These approaches assume that geometry is fixed and physics evolves within that geometry.
+HNO explores the inverse perspective:
 
-HNO explores the opposite viewpoint:
+> What if the physical field determines the geometry on which computation occurs?
 
-> What if geometry itself emerges from the governing field?
-
-For heterogeneous physical systems, information often propagates according to connectivity rather than Euclidean distance.
+For many physical systems, connectivity is more important than Euclidean distance.
 
 Examples include:
 
-- Groundwater flow through heterogeneous aquifers
-- Diffusion through composite materials
-- Heat conduction in layered media
-- Wave propagation through discontinuous domains
-- Electromagnetic transport through complex structures
-- Multi-material and porous media systems
+- Groundwater flow through preferential pathways
+- Diffusion in heterogeneous media
+- Flow in fractured rock
+- Electromagnetic propagation through variable materials
+- Transport in porous media
 
-In these settings, spatial distance may be less important than field-induced connectivity.
+In such systems, two nearby points may be effectively disconnected, while distant points may be strongly connected through high-conductivity pathways.
+
+HNO seeks to learn on this induced connectivity structure.
 
 ---
 
 # Core Idea
 
-Traditional PDE formulation:
-
-```math
-\nabla \cdot (K \nabla u) = f
-```
-
-where
-
-- \(K\) is a material property
-- \(u\) is the solution field
-
-HNO instead attempts to view \(K\) as a generator of geometry:
-
-```math
-K(\mathbf{x})
-\rightarrow
-g(\mathbf{x})
-```
-
-producing a latent computational space:
+Traditional operator learning:
 
 ```text
 Field
   ↓
-Geometry
+Fixed Basis
   ↓
-Basis Functions
-  ↓
-Operator Learning
+Operator
   ↓
 Solution
 ```
 
-rather than
+HNO:
 
 ```text
 Field
   ↓
-Features
+Travel-Time Geometry
   ↓
-Neural Network
+Adaptive Basis
+  ↓
+Operator
   ↓
 Solution
 ```
+
+Rather than expanding solutions in fixed Fourier modes, HNO constructs modes that emerge from the medium being simulated.
 
 ---
 
-# Current Architecture (HNO v0.3)
+# HNO v0.4
 
-The current implementation constructs a conductivity-aware basis using hydraulic propagation from a set of anchor points.
+Version 0.4 introduces a randomized travel-time basis generation strategy.
+
+Previous versions generated basis functions from a small set of fixed source locations.
+
+Version 0.4 instead uses:
 
 ```text
 Permeability Field
-          │
-          ▼
-   Hydraulic Metric
-          │
-          ▼
-  Propagation Basis
-          │
-          ▼
-  HolographicModes
-          │
-          ▼
-   Spectral Mixing
-          │
-          ▼
-   Local Refinement
-          │
-          ▼
-      Solution
+        ↓
+Random Source Locations
+        ↓
+Travel-Time Diffusion
+        ↓
+Snapshot Ensemble
+        ↓
+SVD Compression
+        ↓
+Dominant Hydraulic Modes
 ```
+
+This removes dependence on manually chosen anchor points and allows the basis to adapt automatically to each permeability realization.
 
 ---
 
-# HolographicBasis
+# Travel-Time Basis
 
-The current basis is generated using a conductivity-weighted propagation process.
+The permeability field \(K\) is interpreted as a propagation metric.
 
-Nine anchor locations are used:
+High permeability regions permit rapid information propagation.
+
+Low permeability regions slow or restrict propagation.
+
+Random source locations are injected into the domain and propagated according to the travel-time metric.
+
+Each propagation creates a snapshot that encodes:
+
+- preferential flow paths
+- barriers
+- channels
+- large-scale connectivity patterns
+
+An SVD is then applied to the collection of snapshots.
+
+The dominant singular vectors become the basis functions used by HNO.
+
+Conceptually:
+
+\[
+K
+\rightarrow
+\text{Travel-Time Geometry}
+\rightarrow
+\Phi
+\]
+
+where \(\Phi\) denotes the adaptive basis.
+
+---
+
+# Why Travel-Time Modes?
+
+Traditional spectral methods assume information propagates uniformly through space.
+
+Many physical systems do not.
+
+Consider groundwater flow:
 
 ```text
-●────●────●
+A ------------------------ B
 
-●────●────●
-
-●────●────●
+High conductivity channel
 ```
 
-Each anchor generates a conductivity-dependent propagation field.
+Although A and B are physically distant, they are hydraulically close.
 
-These propagation fields form the Holographicbasis:
+Conversely:
 
-```math
-\Phi =
-\{
-\phi_1,
-\phi_2,
-\dots,
-\phi_9
-\}
+```text
+A | Clay Barrier | B
 ```
 
-which adapts dynamically to the structure of the medium.
+may be physically nearby but effectively disconnected.
+
+Travel-time modes naturally encode these relationships.
+
+The resulting basis aligns with the physical connectivity of the medium rather than simple Euclidean distance.
 
 ---
 
-# Comparison with Traditional Neural Operators
+# Architecture
 
-| Feature | FNO | HNO |
-|----------|------|------|
-| Basis Functions | Fourier Modes | HolographicModes |
-| Geometry | Fixed Euclidean | Field-Induced |
-| Connectivity | Spatial | Hydraulic |
-| Spectral Space | FFT | Propagation Basis |
-| Physical Awareness | Indirect | Explicit |
+```text
+Physical Field K
+        │
+        ▼
+Travel-Time Basis Generator
+        │
+        ▼
+Adaptive Basis Φ
+        │
+        ▼
+HNO Layers
+        │
+        ▼
+Solution
+```
+
+Each HNO layer combines:
+
+```text
+Input Features
+        ↓
+Projection to Basis Modes
+        ↓
+Travel-Time Basis Interaction
+        ↓
+Mode Weighting
+        ↓
+Local Spatial Operator
+        ↓
+Residual Update
+```
+
+allowing information propagation through both:
+
+- local interactions
+- global travel-time connectivity
 
 ---
 
-# Current Features
+# Comparison with FNO
 
-✅ Conductivity-aware basis generation
+## Fourier Neural Operator (FNO)
 
-✅ Dynamic Holographiccoordinates
+```text
+Field
+  ↓
+Fourier Transform
+  ↓
+Fixed Spectral Modes
+  ↓
+Operator
+```
 
-✅ Spectral latent mode mixing
+### Assumptions
 
-✅ Local refinement blocks
+- Geometry is fixed
+- Euclidean distance defines interactions
+- Basis does not depend on the medium
 
-✅ Darcy-flow surrogate learning
+---
 
-✅ GPU-accelerated PyTorch implementation
+## Holographic Neural Operator (HNO)
 
-✅ Continuous basis adaptation to material structure
+```text
+Field
+  ↓
+Travel-Time Geometry
+  ↓
+Adaptive Basis
+  ↓
+Operator
+```
+
+### Assumptions
+
+- Geometry emerges from the field
+- Connectivity is physics-dependent
+- Basis changes with the medium
+
+---
+
+# Current Prototype
+
+Current implementation includes:
+
+- Darcy flow surrogate learning
+- Randomized travel-time propagation
+- SVD-based basis extraction
+- Adaptive basis generation
+- Dynamic operator layers
+- PyTorch GPU training
+- Resolution-independent operator framework
 
 ---
 
@@ -194,202 +273,60 @@ which adapts dynamically to the structure of the medium.
 
 ```text
 Permeability Field
-        │
-        ▼
-Conductivity Metric
-        │
-        ▼
-Propagation Modes
-        │
-        ▼
-HolographicBasis
-        │
-        ▼
-Operator Layers
-        │
-        ▼
-Pressure / Solution Field
+        ↓
+Generate Travel-Time Snapshots
+        ↓
+SVD Compression
+        ↓
+Generate Adaptive Basis
+        ↓
+Neural Operator
+        ↓
+Predicted Solution
 ```
 
 ---
 
-# Visual Examples
+# Research Questions
 
-## Permeability
+HNO explores whether computational spaces should emerge from physical structure rather than be imposed beforehand.
 
-```text
-docs/images/permeability.png
-```
+Key questions include:
 
-## HolographicModes
-
-```text
-docs/images/halographic_basis.png
-```
-
-## Ground Truth
-
-```text
-docs/images/ground_truth.png
-```
-
-## HNO Prediction
-
-```text
-docs/images/prediction.png
-```
-
-## Prediction Error
-
-```text
-docs/images/error.png
-```
+- Can physical fields generate superior operator bases?
+- Can adaptive geometry improve generalization?
+- Can travel-time connectivity outperform Euclidean connectivity?
+- Can field-generated bases replace fixed spectral representations?
+- Can operator learning become more physics-aware?
 
 ---
 
-# Research Direction
+# Inspiration
 
-The long-term goal is to move beyond fixed-grid operators toward field-induced geometric operators.
-
-The project is currently progressing through several stages.
-
----
-
-## HNO v0.1
-
-Learned Basis Operator
-
-```text
-Field
- ↓
-CNN
- ↓
-Basis
- ↓
-Operator
-```
-
-Status: ✅ Complete
-
----
-
-## HNO v0.2
-
-Metric-Aware Basis
-
-```text
-Field
- ↓
-Hydraulic Metric
- ↓
-Coordinate Basis
- ↓
-Operator
-```
-
-Status: ✅ Complete
-
----
-
-## HNO v0.3
-
-Propagation Basis
-
-```text
-Field
- ↓
-Conductivity Propagation
- ↓
-HolographicModes
- ↓
-Operator
-```
-
-Status: ✅ Current
-
----
-
-## HNO v0.4
-
-Hydraulic Geodesic Basis
-
-```text
-Field
- ↓
-Shortest Hydraulic Paths
- ↓
-Travel-Time Coordinates
- ↓
-Operator
-```
-
-Status: 🚧 In Progress
-
----
-
-## HNO v0.5
-
-Hydraulic Laplacian Basis
-
-```math
-\nabla \cdot
-(K \nabla \phi_i)
-=
-\lambda_i \phi_i
-```
-
-Status: 📋 Planned
-
----
-
-## HNO v1.0
-
-Field-Induced Manifold Operator
-
-```text
-Field
- ↓
-Metric Tensor
- ↓
-Manifold
- ↓
-Operator
- ↓
-Solution
-```
-
-Status: 📋 Future
-
----
-
-# Physics Inspiration
-
-The project draws conceptual inspiration from:
+HNO draws inspiration from:
 
 - Neural Operators
-- Spectral Methods
 - Geometric Deep Learning
 - Diffusion Geometry
+- Spectral Methods
 - Manifold Learning
 - Emergent Geometry
-- Holographic Principles
+- Holographic Ideas from Physics
 
-HNO does **not** claim to implement holography in the string-theory or AdS/CFT sense.
+HNO does **not** implement AdS/CFT or string-theory holography directly.
 
-Instead, it explores a broader idea shared by many modern physical theories:
+Instead, it explores a broader principle:
 
-> Geometry can emerge from underlying structure.
-
-Within HNO, physical fields generate computational geometry, and that geometry influences information propagation and operator learning.
+> Physical structure can generate the computational space on which learning occurs.
 
 ---
 
 # Installation
 
 ```bash
-git clone https://github.com/<user>/halographic-neural-operators.git
+git clone https://github.com/Deltares-research/Holographic-Neural-Operator.git
 
-cd halographic-neural-operators
+cd Holographic-Neural-Operator
 
 pip install -r requirements.txt
 ```
@@ -401,18 +338,22 @@ pip install -r requirements.txt
 ```python
 for batch in train_loader:
 
-    permeability = batch["permeability"]
+    K = batch["x"]
 
-    target = batch["darcy"]
+    target = batch["y"]
 
-    prediction = model(
-        permeability
-    )
+    prediction = model(K)
 
     loss = criterion(
         prediction,
         target
     )
+
+    optimizer.zero_grad()
+
+    loss.backward()
+
+    optimizer.step()
 ```
 
 ---
@@ -420,11 +361,12 @@ for batch in train_loader:
 # Citation
 
 ```bibtex
-@software{hno,
-  title={Holographic Neural Operators},
+@software{hno2026,
+  title={Holographic Neural Operator},
   author={Jonathan Nuttall},
   year={2026},
-  url={https://github.com/...}
+  version={0.4},
+  url={https://github.com/Deltares-research/Holographic-Neural-Operator}
 }
 ```
 
@@ -432,8 +374,8 @@ for batch in train_loader:
 
 # Philosophy
 
-> Let the medium define the space.
+> Physics should not merely be the subject being learned.
+>
+> Physics should define the space in which learning occurs.
 
-> Fields become geometry.
-
-> Geometry becomes computation.
+**Fields become geometry. Geometry becomes computation.**

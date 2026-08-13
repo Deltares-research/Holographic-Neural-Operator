@@ -174,7 +174,7 @@ def save_prediction_plot(
             ax.set_yticks([])
 
         plt.suptitle(
-            f"HNO v0.3 | Epoch {epoch}"
+            f"HNO v0.4 | Epoch {epoch}"
         )
 
         plt.tight_layout()
@@ -227,10 +227,14 @@ class TravelTimeBasis(nn.Module):
 
     def __init__(
         self,
+        nsources=64,
+        nmodes=16,
         iterations=25
     ):
         super().__init__()
 
+        self.nsources = nsources
+        self.nmodes = nmodes
         self.iterations = iterations
 
     def diffuse(
@@ -245,29 +249,10 @@ class TravelTimeBasis(nn.Module):
 
             neighbours = (
 
-                torch.roll(
-                    u,
-                    1,
-                    dims=2
-                )
-
-                + torch.roll(
-                    u,
-                    -1,
-                    dims=2
-                )
-
-                + torch.roll(
-                    u,
-                    1,
-                    dims=3
-                )
-
-                + torch.roll(
-                    u,
-                    -1,
-                    dims=3
-                )
+                torch.roll(u, 1, dims=2)
+                + torch.roll(u, -1, dims=2)
+                + torch.roll(u, 1, dims=3)
+                + torch.roll(u, -1, dims=3)
 
             ) / 4.0
 
@@ -294,18 +279,10 @@ class TravelTimeBasis(nn.Module):
         )
 
         K_norm = (
-
             K - kmin
-
         ) / (
-
             kmax - kmin + 1e-6
-
         )
-
-        #
-        # propagation speed
-        #
 
         metric = (
             0.1
@@ -313,25 +290,25 @@ class TravelTimeBasis(nn.Module):
             0.9 * K_norm
         )
 
-        anchors = [
+        snapshots = []
 
-            (0, 0),
-            (0, W // 2),
-            (0, W - 1),
+        #
+        # Random diffusion propagators
+        #
 
-            (H // 2, 0),
-            (H // 2, W // 2),
-            (H // 2, W - 1),
+        for _ in range(self.nsources):
 
-            (H - 1, 0),
-            (H - 1, W // 2),
-            (H - 1, W - 1)
+            iy = torch.randint(
+                0,
+                H,
+                (1,)
+            ).item()
 
-        ]
-
-        basis = []
-
-        for iy, ix in anchors:
+            ix = torch.randint(
+                0,
+                W,
+                (1,)
+            ).item()
 
             source = torch.zeros(
                 B,
@@ -348,41 +325,99 @@ class TravelTimeBasis(nn.Module):
                 metric
             )
 
-            basis.append(mode)
+            snapshots.append(mode)
 
-        basis = torch.cat(
-            basis,
+        #
+        # shape
+        #
+        # B x nsources x H x W
+        #
+
+        X = torch.cat(
+            snapshots,
             dim=1
         )
 
         #
-        # Normalize modes
+        # Center
         #
 
-        basis = (
-
-            basis
-
-            - basis.mean(
+        X = (
+            X
+            -
+            X.mean(
                 dim=(2, 3),
                 keepdim=True
             )
+        )
 
+        #
+        # Compute dominant travel modes
+        #
+
+        basis = []
+
+        for b in range(B):
+
+            Xi = X[b]
+
+            Xi = Xi.reshape(
+                self.nsources,
+                -1
+            )
+
+            #
+            # SVD
+            #
+
+            U, S, Vh = torch.linalg.svd(
+                Xi,
+                full_matrices=False
+            )
+
+            modes = Vh[
+                :self.nmodes
+            ]
+
+            modes = modes.reshape(
+                self.nmodes,
+                H,
+                W
+            )
+
+            basis.append(
+                modes.unsqueeze(0)
+            )
+
+        basis = torch.cat(
+            basis,
+            dim=0
+        )
+
+        #
+        # Normalize
+        #
+
+        basis = (
+            basis
+            -
+            basis.mean(
+                dim=(2, 3),
+                keepdim=True
+            )
         )
 
         basis = (
-
-            basis /
-
+            basis
+            /
             (
                 basis.std(
                     dim=(2, 3),
                     keepdim=True
                 )
-
-                + 1e-6
+                +
+                1e-6
             )
-
         )
 
         return basis
@@ -499,14 +534,12 @@ class HNO(nn.Module):
         super().__init__()
 
         self.basis = TravelTimeBasis(
-            iterations=25
-        )
+                    nsources=64,
+                    nmodes=16,
+                    iterations=25
+                    )
 
-        # Dynamically get the number of modes from the basis
-        # Create a dummy tensor to get the output shape from basis
-        dummy_K = torch.randn(1, 1, 241, 241) # Assuming input K shape
-        dummy_phi = self.basis(dummy_K)
-        self.nmodes_actual = dummy_phi.shape[1] # Get the actual number of modes
+        self.nmodes_actual = 16
 
         self.input_proj = nn.Conv2d(
             3,
@@ -745,9 +778,9 @@ for epoch in range(EPOCHS):
 
 torch.save(
     model.state_dict(),
-    "hno_v03.pt"
+    "hno_v04.pt"
 )
 
 print(
-    "Saved HNO v0.3"
+    "Saved HNO v0.4"
 )
