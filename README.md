@@ -16,9 +16,7 @@ The central hypothesis of HNO is:
 
 Most neural operators learn mappings of the form
 
-\[
-\mathcal{G}: a(\mathbf{x}) \rightarrow u(\mathbf{x})
-\]
+$\mathcal{G}: a(\mathbf{x}) \rightarrow u(\mathbf{x})$
 
 using fixed representations such as:
 
